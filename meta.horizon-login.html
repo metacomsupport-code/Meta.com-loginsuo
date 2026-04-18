@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meta – Log in or create an account</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #fff;
+      color: #1c1e21;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+    }
+
+    /* Back arrow */
+    .back-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      margin-bottom: 20px;
+      display: inline-flex;
+      align-items: center;
+      color: #1c1e21;
+    }
+    .back-btn svg { width: 20px; height: 20px; }
+    .back-btn:hover { opacity: 0.7; }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      color: #1c1e21;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: #65676b;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    /* Input wrapper */
+    .input-wrap {
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 22px 48px 8px 12px;
+      height: 56px;
+      font-size: 16px;
+      border: 1.5px solid #ccd0d5;
+      border-radius: 8px;
+      outline: none;
+      color: #1c1e21;
+      background: #fff;
+      transition: border-color 0.15s;
+      line-height: 1.2;
+    }
+
+    .input-wrap input:focus {
+      border-color: #1877f2;
+    }
+
+    .input-wrap input.error-border {
+      border-color: #e02020;
+    }
+
+    .input-wrap input.valid-border {
+      border-color: #ccd0d5;
+    }
+
+    .floating-label {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: #8a8d91;
+      pointer-events: none;
+      transition: all 0.15s ease;
+    }
+
+    .input-wrap input:focus ~ .floating-label,
+    .input-wrap input.has-value ~ .floating-label {
+      top: 8px;
+      transform: none;
+      font-size: 11px;
+      color: #65676b;
+    }
+
+    .input-wrap input:focus ~ .floating-label {
+      color: #1877f2;
+    }
+
+    /* Clear / check icon */
+    .input-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px;
+      color: #8a8d91;
+      display: flex;
+    }
+    .clear-btn:hover { color: #1c1e21; }
+    .clear-btn svg { width: 18px; height: 18px; }
+
+    .check-icon { color: #31a24c; display: flex; }
+    .check-icon svg { width: 20px; height: 20px; }
+
+    /* Error message */
+    .error-msg {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #e02020;
+      margin-bottom: 6px;
+    }
+    .error-msg svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* Info text */
+    .info-text {
+      font-size: 13px;
+      color: #65676b;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    .info-text a {
+      color: #1877f2;
+      text-decoration: none;
+    }
+    .info-text a:hover { text-decoration: underline; }
+
+    /* Next button */
+    .btn-next {
+      width: 100%;
+      padding: 14px;
+      border-radius: 50px;
+      border: none;
+      background: #1877f2;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn-next:hover { background: #166fe5; }
+    .btn-next:disabled {
+      background: #bdd3f8;
+      cursor: default;
+    }
+
+    /* Secondary button */
+    .btn-secondary {
+      width: 100%;
+      padding: 13px;
+      border-radius: 50px;
+      border: 1.5px solid #ccd0d5;
+      background: #fff;
+      color: #1c1e21;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover { background: #f0f2f5; }
+
+    /* Spinner */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Resend link */
+    .resend-link {
+      color: #1877f2;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-block;
+      margin-bottom: 18px;
+      background: none;
+      border: none;
+    }
+    .resend-link:hover { text-decoration: underline; }
+
+    /* Step transition */
+    .step { display: none; }
+    .step.active { display: block; }
+
+    /* Resend flash */
+    .resend-flash {
+      font-size: 13px;
+      color: #31a24c;
+      margin-bottom: 18px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- STEP 1: Email/Phone -->
+  <div class="step active" id="step1">
+    <button class="back-btn" onclick="goBack(1)" title="Go back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+
+    <h1>What's your Meta username or email?</h1>
+    <p class="subtitle">Enter your Meta username or email to log into a Meta account or create a new one.</p>
+
+    <div class="input-wrap">
+      <input
+        type="text"
+        id="emailInput"
+        autocomplete="off"
+        spellcheck="false"
+        oninput="handleEmailInput()"
+        onblur="handleEmailBlur()"
+        onfocus="handleEmailFocus()"
+      />
+      <span class="floating-label">Username or email</span>
+      <span class="input-icon" id="emailIcon">
+        <button class="clear-btn" id="clearBtn" onclick="clearEmail()" tabindex="-1" title="Clear">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+          </svg>
+        </button>
+        <span class="check-icon" id="checkIcon" style="display:none">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5l-4.5-4.5 1.41-1.41L10 13.67l7.09-7.09 1.41 1.41L10 16.5z"/>
+          </svg>
+        </span>
+      </span>
+    </div>
+
+    <div class="error-msg" id="emailError">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+      </svg>
+      Please enter a valid username or email address.
+    </div>
+
+    <p class="info-text">
+      Enter the username or email associated with your Meta account.
+    </p>
+
+    <button class="btn-next" id="nextBtn1" onclick="submitEmail()" disabled>
+      Next
+    </button>
+  </div>
+
+  <!-- STEP 3: Password -->
+  <div class="step" id="step3">
+    <button class="back-btn" onclick="goBack(3)" title="Go back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+
+    <h1>Enter your password</h1>
+    <p class="subtitle">Enter the password for <strong id="emailDisplay3"></strong>.</p>
+
+    <div class="input-wrap">
+      <input
+        type="password"
+        id="passwordInput"
+        autocomplete="current-password"
+        oninput="handlePasswordInput()"
+      />
+      <span class="floating-label">Password</span>
+    </div>
+
+    <p class="info-text" style="margin-bottom:18px;">
+      <a href="#">Forgotten password?</a>
+    </p>
+
+    <button class="btn-next" id="nextBtn3" onclick="submitPassword()" disabled>
+      Log in
+    </button>
+  </div>
+
+</div>
+
+<script>
+  // --- Helpers ---
+  function isValidInput(v) {
+    return v.trim().length >= 3;
+  }
+
+  // --- Step 1 ---
+  let emailFocused = false;
+  let emailBlurred = false;
+
+  function handleEmailInput() {
+    const input = document.getElementById('emailInput');
+    const val = input.value;
+    const icon = document.getElementById('emailIcon');
+    const clearBtn = document.getElementById('clearBtn');
+    const checkIcon = document.getElementById('checkIcon');
+    const errorMsg = document.getElementById('emailError');
+    const nextBtn = document.getElementById('nextBtn1');
+
+    input.classList.toggle('has-value', val.length > 0);
+
+    if (val.length > 0) {
+      icon.style.display = 'flex';
+      if (isValidInput(val)) {
+        clearBtn.style.display = 'none';
+        checkIcon.style.display = 'flex';
+        input.classList.remove('error-border');
+        errorMsg.style.display = 'none';
+        nextBtn.disabled = false;
+      } else {
+        clearBtn.style.display = 'flex';
+        checkIcon.style.display = 'none';
+        if (emailBlurred) {
+          input.classList.add('error-border');
+          errorMsg.style.display = 'flex';
+        }
+        nextBtn.disabled = true;
+      }
+    } else {
+      icon.style.display = 'none';
+      input.classList.remove('error-border');
+      errorMsg.style.display = 'none';
+      nextBtn.disabled = true;
+    }
+  }
+
+  function handleEmailFocus() {
+    emailFocused = true;
+    const input = document.getElementById('emailInput');
+    input.classList.remove('error-border');
+    document.getElementById('emailError').style.display = 'none';
+  }
+
+  function handleEmailBlur() {
+    emailBlurred = true;
+    const input = document.getElementById('emailInput');
+    const val = input.value;
+    if (val.length > 0 && !isValidInput(val)) {
+      input.classList.add('error-border');
+      const errorMsg = document.getElementById('emailError');
+      errorMsg.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:15px;height:15px;flex-shrink:0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg> Please enter a valid username or email address.';
+      errorMsg.style.display = 'flex';
+    }
+  }
+
+  function clearEmail() {
+    const input = document.getElementById('emailInput');
+    input.value = '';
+    input.classList.remove('has-value', 'error-border');
+    document.getElementById('emailIcon').style.display = 'none';
+    document.getElementById('emailError').style.display = 'none';
+    document.getElementById('nextBtn1').disabled = true;
+    input.focus();
+  }
+
+  function submitEmail() {
+    const input = document.getElementById('emailInput');
+    const val = input.value.trim();
+    if (!isValidInput(val)) return;
+
+    // Show loading
+    const btn = document.getElementById('nextBtn1');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div>';
+    input.disabled = true;
+
+    // Show green check while loading
+    document.getElementById('clearBtn').style.display = 'none';
+    document.getElementById('checkIcon').style.display = 'flex';
+
+    setTimeout(() => {
+      document.getElementById('emailDisplay3').textContent = val;
+      showStep(3);
+      btn.disabled = false;
+      btn.innerHTML = 'Next';
+      input.disabled = false;
+    }, 1200);
+  }
+
+  // --- Step 3 ---
+  function handlePasswordInput() {
+    const val = document.getElementById('passwordInput').value;
+    document.getElementById('passwordInput').classList.toggle('has-value', val.length > 0);
+    document.getElementById('nextBtn3').disabled = val.length === 0;
+  }
+
+  function submitPassword() {
+    const btn = document.getElementById('nextBtn3');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div>';
+    setTimeout(() => {
+      btn.innerHTML = 'Log in';
+      btn.disabled = false;
+      // Reset password field
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('passwordInput').classList.remove('has-value');
+      // Reset email field
+      document.getElementById('emailInput').value = '';
+      document.getElementById('emailInput').classList.remove('has-value', 'error-border');
+      document.getElementById('emailIcon').style.display = 'none';
+      document.getElementById('nextBtn1').disabled = true;
+      emailBlurred = false;
+      // Go back to step 1
+      showStep(1);
+      // Show error message after a short delay so the page transition happens first
+      setTimeout(() => {
+        const errorMsg = document.getElementById('emailError');
+        errorMsg.style.display = 'flex';
+        errorMsg.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:15px;height:15px;flex-shrink:0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg> Log in failed, invalid credentials.';
+      }, 300);
+    }, 1000);
+  }
+
+  // --- Navigation ---
+  function showStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + n).classList.add('active');
+    // Focus relevant input
+    const inputs = { 1: 'emailInput', 2: 'codeInput', 3: 'passwordInput' };
+    setTimeout(() => {
+      const el = document.getElementById(inputs[n]);
+      if (el) el.focus();
+    }, 50);
+  }
+
+  function goBack(currentStep) {
+    if (currentStep === 1) {
+      // nothing to go back to
+    } else if (currentStep === 3) {
+      showStep(1);
+    }
+  }
+</script>
+</body>
+</html>
